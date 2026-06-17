@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Investigation Dashboard{% endblock %}
+{% block page_subtitle %}Upload CCTV footage and run forensic searches{% endblock %}
+
+{% block content %}
+
+<!-- KPI row -->
+<div class="kpi-row">
+    <div class="kpi-card" id="kpi-videos">
+        <div class="kpi-icon kpi-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+        </div>
+        <div class="kpi-body">
+            <div class="kpi-val" id="kv-videos">{{ stats.total_jobs }}</div>
+            <div class="kpi-label">Videos Uploaded</div>
+        </div>
+    </div>
+    <div class="kpi-card" id="kpi-frames">
+        <div class="kpi-icon kpi-purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="kpi-body">
+            <div class="kpi-val" id="kv-frames">{{ stats.total_frames }}</div>
+            <div class="kpi-label">Frames Indexed</div>
+        </div>
+    </div>
+    <div class="kpi-card" id="kpi-people">
+        <div class="kpi-icon kpi-cyan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="kpi-body">
+            <div class="kpi-val" id="kv-people">{{ stats.indexed_people }}</div>
+            <div class="kpi-label">People Indexed</div>
+        </div>
+    </div>
+    <div class="kpi-card" id="kpi-searches">
+        <div class="kpi-icon kpi-green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="kpi-body">
+            <div class="kpi-val" id="kv-searches">{{ stats.total_searches }}</div>
+            <div class="kpi-label">Searches Run</div>
+        </div>
+    </div>
+</div>
+
+<!-- Two-column layout: Upload + Job list -->
+<div class="two-col">
+
+    <!-- Upload Panel -->
+    <div class="card upload-card" id="upload-card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload CCTV Footage
+            </div>
+        </div>
+
+        <!-- Drop zone -->
+        <div class="drop-zone" id="drop-zone">
+            <div class="drop-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="drop-text">Drag &amp; drop video files here</div>
+            <div class="drop-sub">or click to browse · MP4, AVI, MOV, MKV supported</div>
+            <input type="file" id="file-input" multiple accept=".mp4,.avi,.mov,.mkv,.wmv,.flv,.webm" style="display:none"/>
+        </div>
+
+        <!-- Camera ID field -->
+        <div class="form-group">
+            <label class="form-label">Camera ID / Label</label>
+            <input type="text" class="form-input" id="camera-id" placeholder="e.g. CAM-01, ENTRANCE, PARKING-NORTH" value="CAM-1" />
+        </div>
+
+        <!-- File list preview -->
+        <div id="file-list" class="file-list" style="display:none"></div>
+
+        <!-- Upload button -->
+        <button class="btn btn-primary" id="upload-btn" style="display:none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            Start Ingestion &amp; Index
+        </button>
+
+        <!-- Upload progress -->
+        <div id="upload-progress" style="display:none">
+            <div class="progress-label">Uploading…</div>
+            <div class="progress-bar"><div class="progress-fill" id="upload-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- Active Jobs -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Ingestion Jobs
+            </div>
+            <button class="btn-icon" onclick="refreshJobs()" title="Refresh">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+        </div>
+        <div class="job-list" id="job-list">
+            {% for job in jobs %}
+            <div class="job-item" data-job-id="{{ job.id }}">
+                <div class="job-info">
+                    <div class="job-name">{{ job.name[:45] }}{% if job.name|length > 45 %}…{% endif %}</div>
+                    <div class="job-meta">
+                        <span class="tag tag-{{ job.status }}">{{ job.status }}</span>
+                        <span class="job-cam">{{ job.camera_id }}</span>
+                        {% if job.duration_sec %}<span class="job-dur">{{ "%.0f"|format(job.duration_sec) }}s</span>{% endif %}
+                    </div>
+                </div>
+                {% if job.status == 'running' %}
+                <div class="job-progress">
+                    <div class="progress-bar sm"><div class="progress-fill pf-animate" style="width:{{ job.progress }}%"></div></div>
+                    <div class="job-pct">{{ "%.0f"|format(job.progress) }}%</div>
+                </div>
+                {% elif job.status == 'done' %}
+                <div class="job-done-info">
+                    <span>{{ job.processed_frames }} frames</span>
+                    <button class="btn-icon btn-danger" onclick="deleteJob({{ job.id }})" title="Delete">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    </button>
+                </div>
+                {% elif job.status == 'failed' %}
+                <div class="job-error" title="{{ job.error_msg }}">⚠ Failed</div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state" id="no-jobs">
+                <div class="empty-icon">📼</div>
+                <div>No videos yet. Upload CCTV footage to get started.</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if jobs %}
+        <div class="card-footer">
+            <a href="/results" class="btn btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Search Footage
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const fileList  = document.getElementById('file-list');
+const uploadBtn = document.getElementById('upload-btn');
+let selectedFiles = [];
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+function handleFiles(files) {
+    selectedFiles = Array.from(files);
+    renderFileList();
+}
+
+function renderFileList() {
+    if (!selectedFiles.length) { fileList.style.display='none'; uploadBtn.style.display='none'; return; }
+    fileList.style.display='block';
+    uploadBtn.style.display='flex';
+    fileList.innerHTML = selectedFiles.map((f,i) => `
+        <div class="file-item">
+            <div class="file-icon">🎬</div>
+            <div class="file-info">
+                <div class="file-name">${f.name}</div>
+                <div class="file-size">${(f.size/1024/1024).toFixed(1)} MB</div>
+            </div>
+            <button class="btn-icon" onclick="removeFile(${i})">✕</button>
+        </div>`).join('');
+}
+
+function removeFile(i) {
+    selectedFiles.splice(i, 1);
+    renderFileList();
+}
+
+document.getElementById('upload-btn').addEventListener('click', uploadFiles);
+
+async function uploadFiles() {
+    if (!selectedFiles.length) return;
+    const cameraId = document.getElementById('camera-id').value || 'CAM-1';
+    const fd = new FormData();
+    selectedFiles.forEach(f => fd.append('files', f));
+    fd.append('camera_id', cameraId);
+
+    const upProg = document.getElementById('upload-progress');
+    const upFill = document.getElementById('upload-fill');
+    upProg.style.display = 'block';
+    uploadBtn.disabled = true;
+
+    // Simulate upload progress
+    let p = 0;
+    const ticker = setInterval(() => { p = Math.min(p + 3, 90); upFill.style.width = p + '%'; }, 200);
+
+    try {
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        clearInterval(ticker);
+        upFill.style.width = '100%';
+        const data = await res.json();
+        if (data.error) { alert('Upload error: ' + data.error); return; }
+        setTimeout(() => { upProg.style.display='none'; fileList.style.display='none'; uploadBtn.style.display='none';
+            selectedFiles = []; fileList.innerHTML=''; refreshJobs(); }, 800);
+    } catch(e) {
+        clearInterval(ticker);
+        alert('Upload failed: ' + e.message);
+    } finally {
+        uploadBtn.disabled = false;
+    }
+}
+
+async function refreshJobs() {
+    const res = await fetch('/api/jobs');
+    const jobs = await res.json();
+    const list = document.getElementById('job-list');
+    if (!jobs.length) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-icon">📼</div><div>No videos yet. Upload CCTV footage to get started.</div></div>';
+        return;
+    }
+    list.innerHTML = jobs.map(j => `
+        <div class="job-item" data-job-id="${j.id}">
+            <div class="job-info">
+                <div class="job-name">${j.name.substring(0,45)}${j.name.length>45?'…':''}</div>
+                <div class="job-meta">
+                    <span class="tag tag-${j.status}">${j.status}</span>
+                    <span class="job-cam">${j.camera_id}</span>
+                    ${j.duration_sec ? `<span class="job-dur">${Math.round(j.duration_sec)}s</span>` : ''}
+                </div>
+            </div>
+            ${j.status === 'running' ? `
+                <div class="job-progress">
+                    <div class="progress-bar sm"><div class="progress-fill pf-animate" style="width:${j.progress}%"></div></div>
+                    <div class="job-pct">${Math.round(j.progress)}%</div>
+                </div>` : ''}
+            ${j.status === 'done' ? `
+                <div class="job-done-info">
+                    <span>${j.processed_frames} frames</span>
+                    <button class="btn-icon btn-danger" onclick="deleteJob(${j.id})" title="Delete">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    </button>
+                </div>` : ''}
+            ${j.status === 'failed' ? `<div class="job-error" title="${j.error_msg||''}">⚠ Failed</div>` : ''}
+        </div>`).join('');
+}
+
+async function deleteJob(id) {
+    if (!confirm('Delete this job and all its indexed data?')) return;
+    await fetch(`/api/jobs/${id}/delete`, {method:'POST'});
+    refreshJobs();
+}
+
+// Auto-refresh while jobs are running
+setInterval(async () => {
+    const res = await fetch('/api/jobs');
+    const jobs = await res.json();
+    if (jobs.some(j => j.status === 'running')) refreshJobs();
+}, 3000);
+</script>
+{% endblock %}

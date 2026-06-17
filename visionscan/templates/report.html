@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block page_title %}Investigation Reports{% endblock %}
+{% block page_subtitle %}Generate and export forensic investigation reports{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:800px;margin:0 auto">
+    <div class="card-header">
+        <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Generate Investigation Report
+        </div>
+    </div>
+    <p style="color:#8b949e;margin-bottom:24px;font-size:14px">
+        Perform a search first (on the Search page), then return here to generate a formal investigation report.
+        Reports include all matched frames, timestamps, camera IDs, and object attributes.
+    </p>
+
+    <div class="report-steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+                <div class="step-title">Upload &amp; Index Footage</div>
+                <div class="step-desc">Go to the Dashboard and upload your CCTV video files. Wait for indexing to complete.</div>
+                <a href="/" class="btn btn-sm" style="margin-top:10px">→ Go to Dashboard</a>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+                <div class="step-title">Run a Search</div>
+                <div class="step-desc">Use keyword search ("white van", "person in blue jacket") or upload a reference photo for Re-ID.</div>
+                <a href="/results" class="btn btn-sm" style="margin-top:10px">→ Search Footage</a>
+            </div>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+                <div class="step-title">Export Report</div>
+                <div class="step-desc">On the results page, click "Export CSV" or "Export Report" to download a formatted investigation document.</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:32px;padding:20px;background:#0d1117;border-radius:12px;border:1px solid #21262d">
+        <div style="font-size:13px;color:#8b949e;margin-bottom:12px">Report Contents:</div>
+        <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:#e6edf3">
+            <li>✅ Case header (date, query, analyst)</li>
+            <li>✅ Camera ID and video filename</li>
+            <li>✅ Match timestamps (HH:MM:SS)</li>
+            <li>✅ Frame number references</li>
+            <li>✅ Object class &amp; colour attributes</li>
+            <li>✅ Similarity / confidence scores</li>
+            <li>✅ Total hit count per video</li>
+            <li>✅ CSV for spreadsheet import</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

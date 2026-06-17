@@ -1,0 +1,86 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+**/venv/
+**/.venv/
+
+# VS Code / IDEs
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+*.iws
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Specific application data folders
+/visionscan/uploads/*
+!/visionscan/uploads/.gitkeep
+/visionscan/thumbs/*
+!/visionscan/thumbs/.gitkeep
+/visionscan/clips/*
+!/visionscan/clips/.gitkeep
+/visionscan/data/*
+!/visionscan/data/.gitkeep
+
+/Security-Entry---Exit-Management-System-main/data/*
+/Security-Entry---Exit-Management-System-main/videos/*
+/Security-Entry---Exit-Management-System-main/images/*
+
+# Model files (large binaries)
+*.pt
+*.pth
+*.h5
+*.onnx
+*.pkl
+*.pickle
+
+# Media files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.webp
+
+# Ignore OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
